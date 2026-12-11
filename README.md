@@ -72,3 +72,17 @@ Four auto-routed modes:
 Project notes go in `projects/<project>/research/<topic>/`; the rest in `brainstorm/`.
 `brainstorm/Brainstorm.base` (copied from `skills/brainstorm/resources/` on first use)
 lists them all. Router: `skills/brainstorm/SKILL.md`; modes: `skills/brainstorm/references/`.
+
+### `budget`
+Claude on top of the `budget` CLI (`~/Documents/budget-tracker`: SimpleFIN → SQLite,
+alerts, weekly notes). Five auto-routed modes:
+
+- **review**: categorize uncategorized merchants. It generalizes them into `rules.yaml` regexes (previewed with `budget rule-test`) instead of only one-off mappings.
+- **weekly**: add an `## Analysis` section to the weekly note: drivers, budget risk, recurring changes, one suggestion.
+  - `budget report --analyze` calls it headless as `/hr:budget weekly --stdin`.
+- **ask**: answer spending questions with read-only SQL (`budget sql --json`).
+- **tune**: propose monthly limits from the median of full months; edits `budgets.yaml` only after you approve.
+- **subscriptions**: audit recurring charges for price increases, overlaps, renewals and stopped charges; optionally saves an audit note.
+
+It changes data only through the CLI (`map`, `override`, `recategorize`) and in-place YAML edits.
+Router: `skills/budget/SKILL.md`; modes: `skills/budget/references/`.

@@ -1,0 +1,99 @@
+---
+name: budget
+description: >-
+  Personal finance companion for the `budget` CLI (~/Documents/budget-tracker,
+  SimpleFIN → SQLite). Use when the user wants to categorize transactions or
+  teach the categorizer ("review my transactions", "categorize", "fix
+  categories", "add a rule"); a weekly spending review or analysis ("how was my
+  week", "weekly budget review", "analyze my spending"); a question about their
+  spending ("how much did I spend on Uber", "biggest categories", "where is my
+  money going"); to set or adjust budgets ("tune my budgets", "what should my
+  grocery budget be"); or to audit subscriptions and recurring bills ("audit my
+  subscriptions", "what am I paying for monthly", "any price increases").
+argument-hint: review | weekly [--stdin] | ask <question> | tune | subscriptions
+allowed-tools: Bash, Read, Edit, Write, Grep, Glob, AskUserQuestion, Skill
+---
+
+# budget: review, analyze, ask, tune, audit
+
+The `budget` CLI does the mechanics: syncing, rule-based categorization,
+recurring detection, alerts, the weekly note and the dashboard. This skill adds
+judgment on top:
+- generalizing categorization into rules
+- explaining a week
+- answering questions
+- proposing budgets
+- auditing subscriptions
+
+Detect the mode, then read and follow the matching file in `references/`:
+
+| The user wants to… | Mode | Read |
+|---|---|---|
+| categorize / review uncategorized / fix wrong categories / add rules | **review** | `references/review.md` |
+| a weekly review or analysis; also the headless `weekly --stdin` call from `budget report` | **weekly** | `references/weekly.md` |
+| any question about their spending, merchants, accounts, trends | **ask** | `references/ask.md` |
+| set, adjust or sanity-check monthly budgets | **tune** | `references/tune.md` |
+| audit subscriptions / recurring bills / price increases | **subscriptions** | `references/subscriptions.md` |
+
+**Disambiguation.** For a bare `/hr:budget` call, run `budget info` and use
+AskUserQuestion to offer the modes. Lead with the most useful one from the data:
+- uncategorized > 10 → **review**
+- no weekly note for this week → **weekly**
+
+A question with an answer ("how much…", "when did…") is **ask**.
+
+**Headless call.** If the arguments are exactly `weekly --stdin`, follow only
+the *Headless* section of `references/weekly.md`:
+- use no tools
+- ask no questions
+- print only the analysis section
+
+---
+
+## Shared context
+
+### Finding things
+- **CLI:** `budget` if it's on PATH, else `~/Documents/budget-tracker/.venv/bin/budget`. Check once with `command -v budget`.
+- **Start with `budget info`.** It returns JSON with every path (config, rules, budgets, db, weekly notes dir), the category list, budgets, data coverage, uncategorized count and last sync. Never guess paths.
+- **No data yet:** if `transactions` is 0 or `simplefin_connected` is false, say so and point to `budget setup` / `budget sync`. Don't continue with empty data.
+
+### Reading data (read-only)
+- Prefer the JSON outputs:
+  - `budget status --json`
+  - `budget recurring --json [--all]`
+  - `budget txns --json [--days N] [--uncategorized] [--category X] [--search S]`
+  - `budget rule-test "<regex>" --json`
+- For anything else, use `budget sql "<SELECT …>" --json`. It opens the database read-only.
+- Schema: see `references/ask.md`.
+
+### Changing data (only through these)
+| Change | How |
+|---|---|
+| Category for every transaction from a merchant | `budget map "<Merchant>" "<Category>"` |
+| Category for one transaction | `budget override <txn-id> "<Category>"` (`--clear` to undo) |
+| Pattern rule | edit `rules.yaml` (path from `budget info`), then `budget recategorize` |
+| Monthly limits | edit `budgets.yaml`, then `budget status` |
+| Alert thresholds, ntfy, Claude analysis | edit `config.yaml` |
+
+- Never write to the SQLite file directly.
+- Never rewrite a YAML file wholesale. Edit lines in place so the user's comments survive.
+
+### Conventions
+- `amount < 0` is money out. Spending = `-SUM(amount)` excluding the `non_spending_categories` (Income, Transfer, Credit Card Payment, Investment by default). The `budget` commands already apply this; handwritten SQL must too.
+- `merchant` is the normalized name (`Blue Bottle Coffee`); `description` is the raw bank text.
+- `category IS NULL` means uncategorized. `category_source` is one of:
+  - `rule`
+  - `merchant` (a learned mapping)
+  - `manual` (a one-off override)
+- Priority: manual > merchant mapping > rules.yaml (first matching rule wins).
+- Money: `$1,234.56` in tables and `$1,235` in prose. Weeks are ISO (Mon–Sun), labelled like `2026-W50`.
+
+### Privacy
+- Transaction data stays local. Don't put merchant names, amounts or account details into web searches or any external service.
+- A web search for public information, such as how to cancel a named service, is fine when it carries nothing from the user's data beyond that service's name.
+
+### Vault
+- Weekly notes live in `weekly_notes_dir` (default `~/Documents/notes/projects/financial-planning/weekly/`).
+- The project hub is `projects/financial-planning/Financial Planning.md`.
+- Use `obsidian:obsidian-markdown` for syntax.
+- Durable outputs such as a subscription audit go in `projects/financial-planning/`. Bump `updated:` on the hub when you add something it should link.
