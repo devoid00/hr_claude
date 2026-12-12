@@ -75,7 +75,7 @@ lists them all. Router: `skills/brainstorm/SKILL.md`; modes: `skills/brainstorm/
 
 ### `budget`
 Claude on top of the `budget` CLI (`~/Documents/budget-tracker`: SimpleFIN → SQLite,
-alerts, weekly notes). Five auto-routed modes:
+alerts, weekly notes, goals, investments). Seven auto-routed modes:
 
 - **review**: categorize uncategorized merchants. It generalizes them into `rules.yaml` regexes (previewed with `budget rule-test`) instead of only one-off mappings.
 - **weekly**: add an `## Analysis` section to the weekly note: drivers, budget risk, recurring changes, one suggestion.
@@ -83,6 +83,24 @@ alerts, weekly notes). Five auto-routed modes:
 - **ask**: answer spending questions with read-only SQL (`budget sql --json`).
 - **tune**: propose monthly limits from the median of full months; edits `budgets.yaml` only after you approve.
 - **subscriptions**: audit recurring charges for price increases, overlaps, renewals and stopped charges; optionally saves an audit note.
+- **goals**: set up savings goals tied to their own savings accounts (trip targets from travel notes) and check whether they're on track.
+- **invest**: monthly investment and retirement review: allocation drift, fees, concentration, emergency fund, retirement math. Suggestions only; never trades.
+  - `budget monthly` calls it headless as `/hr:budget invest --stdin`.
 
 It changes data only through the CLI (`map`, `override`, `recategorize`) and in-place YAML edits.
 Router: `skills/budget/SKILL.md`; modes: `skills/budget/references/`.
+
+### `groceries`
+Turns the cookbook's shopping list into a Safeway pickup cart, in your own logged-in Chrome (Claude in Chrome):
+- **cart** (default):
+  - takes the unchecked items and skips your staples
+  - converts recipe amounts to store units (9 cloves garlic → 1 head)
+  - reuses saved product picks and asks once for new ones
+  - adds everything to the cart
+  - reports the subtotal against the month's Groceries budget
+  - **stops at the cart; it never checks out**
+
+  `cart --dry-run` shows the plan without opening the browser.
+- **products**: review or edit saved picks and staples in `lists/Grocery Products.md`.
+
+Router: `skills/groceries/SKILL.md`; modes: `skills/groceries/references/`.
