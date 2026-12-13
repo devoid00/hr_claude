@@ -57,8 +57,10 @@ the Obsidian-aware tools/skills when reading or writing vault notes.
 `project` **defaults to Credo** when unspecified.
 
 ### Credo team
-The two Credo developers are **T** (`[[T]]`) and **Ed** (`[[Ed]]`). `assignee`
-must be one of these links or blank. (Nat has a person page but is not a Credo dev.)
+The two Credo developers are **T** (`[[T]]`, Tom) and **Ed** (`[[Ed]]`). `assignee`
+must be one of these links or blank. Tom's person page is `T`, so always write `[[T]]`,
+never `[[Tom]]`: a `[[Tom]]` link resolves nowhere, and his page's task queries and the
+board's **T** view miss it. (Nat has a person page but is not a Credo dev.)
 
 ### Ticket frontmatter schema
 The canonical skeleton is `templates/Ticket Template.md` (vault:
@@ -75,6 +77,10 @@ serves:                 # the use case(s) or requirement this moves forward
   - "[[UC15 - Compare where entities stand]]"   # or "[[Requirements#Launch acceptance (Phase 6)]]"
 depends_on:             # optional — list of [[ticket]] links this blocks on
   - "[[credo/C003 - Housing Map API Endpoint]]"
+waiting_on:             # who has to act next: T | Ed, plain names (not links). Required in `review`
+  - T
+blocked_by:             # what it's stuck on: [[ticket]] / [[decision]] links or a short reason. Required when `blocked`
+  - "[[D192 - Public before launch]]"
 agent: backend          # optional — db | backend | frontend | test | devops | geospatial
 created: 2026-06-07
 updated: 2026-06-07
@@ -100,13 +106,30 @@ Concrete, file-path-specific steps. One layer only. End with an explicit
 ```
 
 ### Two status concepts (don't conflate them)
-- **Ticket status** = frontmatter `status`. Drives the `Tickets.base` board.
+- **Ticket status** = frontmatter `status`. Drives the boards: `tickets/Tickets.base`
+  (every project) and, for Credo, `projects/credo/Credo Work.base`, whose views make up
+  `projects/credo/Work.md`.
 - **Task-checkbox status** = the `- [ ] / - [/] / - [x]` state of each `#task`
   line. Drives the Tasks-plugin queries on the T/Ed person pages. Including
   `[[Assignee]]` in a `#task` line is what makes it appear on that person's page.
 
 ### Status vocabulary (Jira-like)
 `backlog` → `todo` → `in-progress` → `blocked` → `review` → `done`
+
+- **`review`** means built and waiting on sign-off. Ticking every `#task` box does
+  **not** make a ticket `done`: the person in `waiting_on` signs it off, then it's `done`.
+- **`blocked`** says what it's stuck on in `blocked_by`.
+
+### Who and what it's waiting on
+`waiting_on` and `blocked_by` are what the "Waiting on Ed", "Waiting on T" and
+"Blocked" views filter on, so a ticket missing them is invisible there.
+- `waiting_on` lists who has to act next: sign off, read, decide, or do a by-hand step
+  (`T` and/or `Ed`, plain names so the Base's `contains()` filter matches exactly).
+  Every `review` ticket has one. Remove a name once that person has acted.
+- `blocked_by` lists what the work is stuck on: ticket or decision links, or a short
+  reason ("No storage provider chosen"). Every `blocked` ticket has one. Remove the entry
+  once it's resolved. An open decision may carry `waiting_on` too.
+- Credo checks both in CI: `python3 docs-check.py` in the repo (`~/repos/credo`).
 
 ### Design docs (Credo) — the source of truth modes read against
 - `projects/credo/Roadmap.md` — phase table (phase → status: Done/Next/…)
@@ -116,6 +139,8 @@ Concrete, file-path-specific steps. One layer only. End with an explicit
 - *(The old `features/` notes were folded into the use cases on 2026-10-31; archived in `_archive/features/` — never link them.)*
 - `projects/credo/Decisions.md` — decision tables (Decided / Undecided)
 - `projects/credo/STATUS.md` — living session handoff + milestone checklist
+- `projects/credo/Work.md` — what needs doing, reviewing or deciding, and what's blocked (live views)
+- `projects/credo/product/Features.md` — every page on the site today (what exists)
 - `projects/credo/Agent Workflow.md` — the agent roster + the prompting rules a good ticket follows
 - `projects/credo/concepts/*.md` — design detail to link from tickets
 

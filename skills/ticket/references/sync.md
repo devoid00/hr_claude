@@ -29,7 +29,7 @@ For each finding decide **AUTO-FIX (safe)** or **FLAG (needs human)**.
 |---|-------|--------|-------|
 | 1 | **Phase-status drift** | ticket's `phase` is **Done** in Roadmap but ticket `status` ≠ `done` | AUTO → set `status: done` |
 | 2 | **Coverage gap** | active/next phase has acceptance criteria but **0 tickets**, or a `launch`-scope use case that isn't `built` has no ticket serving it | FLAG → suggest `new` mode (never auto-create) |
-| 3 | **Criteria ↔ status** | **all** `#task` boxes checked but `status` ≠ done | AUTO → set `status: done` |
+| 3 | **Criteria ↔ status** | **all** `#task` boxes checked but `status` is `backlog`/`todo`/`in-progress` | AUTO → set `status: review` (never `done`: that's the sign-off). FLAG who it waits on unless `waiting_on` is already set. A `review` ticket with every box checked is normal: leave it |
 | 3b| (reverse) | `status: done` but unchecked `#task` boxes remain | FLAG (can't assert work is done) |
 | 4 | **Decision impact** | a now-**Decided** decision conflicts with ticket content (mentions a rejected option) | FLAG → human review |
 | 5 | **Schema validity** | missing `type: ticket`; missing/invalid `status`/`priority`; unknown `assignee` | AUTO add `type`/normalize vocab casing; FLAG unknown assignee |
@@ -37,10 +37,17 @@ For each finding decide **AUTO-FIX (safe)** or **FLAG (needs human)**.
 | 6 | **Use-case status drift** | every ticket serving a use case is `done` but its `status` ≠ `built`, or all its acceptance criteria are ticked but `status` ≠ `built` | FLAG → suggest the status change (shipping is a human call) |
 | 7 | **Missing `serves`** | a Credo ticket with no `serves:` (or a leftover `feature:` field) | AUTO rename `feature:`→`serves:` when its target maps unambiguously to a use case; else FLAG |
 | 8 | **Staleness** | active-phase ticket with `updated` older than 21 days | FLAG (informational) |
+| 9 | **Waiting / blocked fields** | `review` with no `waiting_on`; `blocked` with no `blocked_by`; `waiting_on` naming anyone but `T`/`Ed`; `blocked_by` naming a `done` ticket or a `decided` decision | AUTO: copy an unfinished `depends_on` ticket into an empty `blocked_by`; `Tom` → `T`. FLAG the rest (who signs off, and whether it's unblocked, are human calls) |
+| 10 | **`[[Tom]]` links** | `[[Tom]]` anywhere in a ticket | AUTO → `[[T]]` (Tom's page is `T`) |
 
 **Safety rules:** never delete a ticket; never invent acceptance criteria or check
 a `#task` box (that asserts work was done); when a fix is ambiguous, FLAG instead
-of guessing. Categories 2 and 4 are **always** flag-only.
+of guessing. Categories 2 and 4 are **always** flag-only. Never move a ticket to `done` because its
+boxes are ticked; only Roadmap (check 1) or the person in `waiting_on` closes it.
+
+For **Credo**, finish by running `python3 docs-check.py` in `~/repos/credo` (the same
+rules plus the features list and links; CI runs it on every push) and report anything
+it fails.
 
 ### 3. Apply (unless `--report-only` / `--dry-run`)
 Apply the AUTO fixes. Whenever you edit a ticket, set its `updated:` to today.

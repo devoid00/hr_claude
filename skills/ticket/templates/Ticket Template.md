@@ -9,6 +9,8 @@ assignee: "<% tp.system.suggester(["[[T]]", "[[Ed]]", "(unassigned)"], ["[[T]]",
 serves:
   - "<% tp.system.prompt("What it serves (e.g. [[UC15 - Compare where entities stand]] or [[Requirements#Launch acceptance (Phase 6)]])") %>"
 depends_on: []
+waiting_on: []
+blocked_by: []
 agent: <% tp.system.suggester(["db", "backend", "frontend", "test", "devops", "geospatial", "(none)"], ["db", "backend", "frontend", "test", "devops", "geospatial", ""], false, "Agent / layer") %>
 created: <% tp.date.now("YYYY-MM-DD") %>
 updated: <% tp.date.now("YYYY-MM-DD") %>

@@ -18,7 +18,11 @@ ticket. Items derive from `Agent Workflow.md` + the schema.
 **Frontmatter & metadata**
 - All schema keys present; `type: ticket`.
 - `status` and `priority` are in the allowed vocab.
-- `assignee` is `[[T]]`/`[[Ed]]` or intentionally blank (flag unknown people).
+- `assignee` is `[[T]]`/`[[Ed]]` or intentionally blank (flag unknown people, and
+  `[[Tom]]` anywhere in the ticket: write `[[T]]`).
+- `status: review` has a `waiting_on` (`T`/`Ed`); `status: blocked` has a `blocked_by`;
+  `blocked_by` doesn't name a ticket that's `done` or a decision that's `decided`
+  (then it's probably unblocked).
 - `id` matches the filename prefix.
 - `serves` links resolve; `phase` matches the served use case's phase.
 - `depends_on` links all resolve.

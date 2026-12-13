@@ -31,14 +31,16 @@ Do this before writing — it's what makes the ticket accurate.
    is a scope question for the user, not something to invent.
 2. **Decisions.** Open `Decisions.md`. **Honor decided decisions** (e.g. Leaflet
    not Mapbox; library-first; Git-repo source of truth). If an *undecided*
-   decision blocks this work, say so in Background and consider `status: blocked`.
+   decision blocks this work, say so in Background, set `status: blocked` and put
+   the decision link in `blocked_by:`.
 3. **Concepts.** Open the `concepts/*.md` the work touches; collect links for the
    `## Concepts` section and pull design detail into Implementation.
 4. **Agent/layer.** Map the work to one agent from the `Agent Workflow.md` roster
    (db / backend / frontend / test / devops / geospatial) → set `agent:`. A ticket
    should stay within **one** layer; if it spans layers, split it into multiple tickets.
 5. **Dependencies.** Identify tickets that must finish first → `depends_on:`. If a
-   dependency is unmet, set `status: blocked` (or `backlog`).
+   dependency is unmet, set `status: blocked` and list it in `blocked_by:` (or leave the
+   ticket in `backlog` if it isn't wanted yet).
 
 ### 4. Write the body (apply the quality bar)
 - **Background** — why this exists; link what it serves and the concept(s).
@@ -57,7 +59,10 @@ Fill every key from the schema in `SKILL.md`:
 - `type: ticket`, `id`, `project`, `phase`, `serves`, `agent`, `depends_on`.
 - `status` — default `backlog` for captured-for-later, `todo` if it's ready to pick up.
 - `priority` — default `medium` unless the user says otherwise.
-- `assignee` — `[[T]]`/`[[Ed]]` or blank.
+- `assignee` — `[[T]]`/`[[Ed]]` or blank. Never `[[Tom]]`.
+- `waiting_on` — usually `[]` for a new ticket. Set it if someone has to act before work
+  can start (a decision to read, a key to provide): `T` and/or `Ed`.
+- `blocked_by` — `[]`, or the links/reasons when `status: blocked`.
 - `created` and `updated` — today's date (`YYYY-MM-DD`).
 
 ### 6. Write the file and link it back
