@@ -15,8 +15,23 @@ If the user gave a rich description, infer the rest and confirm at the end rathe
 than interrogating up front.
 
 ### 2. Allocate the next ID
-List `projects/<project>/tickets/`, take the max number among files matching the project's
-ID prefix (Credo→`C`, e.g. `C001`…`C005`), add 1, zero-pad to 3 digits → e.g. `C006`.
+Take the max number among tickets with the project's ID prefix (Credo→`C`, e.g.
+`C001`…`C005`), add 1, zero-pad to 3 digits → e.g. `C006`.
+
+Local files aren't enough: someone else's branch may already hold the next number. If the
+tickets folder is in a git repo (Credo's is, through a symlink), look at every branch as
+well as the folder, which may hold uncommitted tickets:
+
+```sh
+dir=~/Documents/notes/projects/credo/tickets; prefix=C
+git -C "$dir" fetch --all --quiet || echo "fetch failed: numbers on GitHub may be missing"
+{ git -C "$dir" log --all --format= --name-only -- .; ls "$dir"; } |
+  grep -oE "(^|/)${prefix}[0-9]{3}" | tr -d / | sort -u | tail -1
+```
+
+If the fetch fails, say so when you confirm the ticket: its number may clash. If the
+folder isn't in a git repo, list the folder alone.
+
 The filename is `projects/<project>/tickets/<ID> - <Title>.md`.
 
 ### 3. Ground the ticket in the design docs
@@ -74,6 +89,9 @@ Fill every key from the schema in `SKILL.md`:
 ### 7. Confirm + chain
 Summarize what you created (ID, title, assignee, phase, serves). Then **offer to
 review it** (`review` mode). Don't auto-run review.
+
+If the tickets folder is in a git repo, say that the number is only claimed once the ticket
+is pushed, and offer to commit and push it, following that repo's branching rules.
 
 ## Skeleton
 
